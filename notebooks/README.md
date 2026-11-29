@@ -13,11 +13,3 @@ Run the notebooks in numerical order where applicable.
 | `06_ResNet50.ipynb` | Transfer learning with ResNet50 |
 | `07_DenseNet121.ipynb` | Transfer learning with DenseNet121 |
 | `08_VGG16.ipynb` | Transfer learning with VGG16 |
-
-## Notebook Guidelines
-
-- Keep each notebook focused on one task or model.
-- Use consistent train/validation/test splits across experiments.
-- Set and document random seeds where applicable.
-- Record the model configuration and evaluation metrics.
-- Avoid committing datasets, model weights, or large generated outputs.
