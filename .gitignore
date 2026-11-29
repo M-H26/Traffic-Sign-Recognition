@@ -12,12 +12,12 @@ env/
 ENV/
 
 # Data (keep datasets out of Git)
-data/raw/*
-data/cleaned/*
-data/processed/*
-!data/raw/.gitkeep
-!data/cleaned/.gitkeep
-!data/processed/.gitkeep
+#data/raw/*
+#data/cleaned/*
+#data/processed/*
+#!data/raw/.gitkeep
+#!data/cleaned/.gitkeep
+#!data/processed/.gitkeep
 
 # Model artifacts
 *.pt
