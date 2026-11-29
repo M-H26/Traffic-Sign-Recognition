@@ -13,11 +13,9 @@ Obtain the GTSRB dataset from its official source or from a copy shared separate
 ```text
 data/
 ├── raw/        # Original downloaded dataset
-├── cleaned/    # Cleaned or reorganized data, if needed
-└── processed/  # Prepared data or generated metadata
+└── processed/  # Prepared data 
 ```
 
-Keep the original dataset files in `raw/`. Do not commit dataset images or large generated files to GitHub.
 
 ## Labels
 
