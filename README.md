@@ -86,7 +86,6 @@ Traffic-Sign-Recognition/
 └── README.md
 ```
 
-*Trained model checkpoints will be added separately.*
 
 ## Dataset
 
@@ -123,7 +122,6 @@ models/
 └── class_names.json
 ```
 
-*The trained checkpoint will be provided separately.*
 
 ### 4. Run the Backend
 
@@ -182,13 +180,24 @@ The models will be evaluated and compared using:
 
 Explainability and error analysis will also be used to understand model predictions and classification mistakes.
 
-## Team
 
-- Mohamed Hany
-- Marwan Alaa
-- Mahmoud Gad
-- Ahmed Wael
-- Ammar Mohamed
+## Team Members & Roles
+
+| Member | Role | Responsibilities |
+|---|---|---|
+| Mohamed Hany | Data Preprocessing & Deep Learning Developer | Data Cleaning, Preprocessing, OpenCV (CLAHE), Data Loaders, MobileNetV2 Feature Extraction & Fine-Tuning, Grad-CAM |
+| Marwan Alaa | Custom CNN Developer | Custom CNN Architecture, Model Training, Evaluation & Error Analysis |
+| Mahmoud Gad | Deep Learning Models Developer | EfficientNet-B0 & VGG16 Feature Extraction, Fine-Tuning & Evaluation |
+| Ahmed Wael | Deep Learning Models Developer | ResNet50 Feature Extraction & Fine-Tuning, MLP Baseline Development |
+| Ammar Mohamed | Data Analysis & Deep Learning Developer | Exploratory Data Analysis (EDA), Dataset Visualization, Class Distribution Analysis, DenseNet121 Feature Extraction & Fine-Tuning |
+
+### Shared Responsibilities
+
+All team members contribute to:
+- Model Evaluation and Comparison.
+- Results Documentation.
+- GitHub Version Control and Contributions.
+- Final Project Presentation.
 
 ## Project Status
 
@@ -196,7 +205,7 @@ In Progress.
 
 ## Author
 
-**Mohamed Hany**
+**Mohamed Hany Hamouda**
 
 Computer Science – Data Science
 
