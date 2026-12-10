@@ -18,7 +18,7 @@ ENV/
 #!data/raw/.gitkeep
 #!data/cleaned/.gitkeep
 #!data/processed/.gitkeep
-
+data/
 # Model artifacts
 *.h5
 *.pkl
