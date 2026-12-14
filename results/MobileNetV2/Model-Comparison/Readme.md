@@ -4,7 +4,7 @@
 
 Both MobileNetV2 configurations were evaluated using the same test set of 12,630 images across 43 classes.
 
-| Metric | Feature Extraction | Fine-Tuning (Before Tuning) |
+| Metric | Feature Extraction | Fine-Tuning  |
 |---|---:|---:|
 | Test Accuracy | 67.70% | 89.00% |
 | Macro Precision | 63.37% | 85.83% |

@@ -46,12 +46,20 @@ MODEL_REGISTRY = {
 
     "resnet50": {
         "name": "ResNet50",
-        "available": False
+        "available": True,
+        "checkpoint": "resnet50_finetuning_best.pth",
+        "architecture": "resnet50",
+        "num_classes": 43,
+        "image_size": 224
     },
 
     "densenet121": {
         "name": "DenseNet121",
-        "available": False
+        "available": True,
+        "checkpoint": "densenet121_finetuned_best.pth",
+        "architecture": "densenet121",
+        "num_classes": 43,
+        "image_size": 224
     },
 
     "vgg16": {
@@ -66,8 +74,12 @@ MODEL_REGISTRY = {
 
     "mlp": {
         "name": "MLP",
-        "available": False
-    }
+        "available": True,
+        "checkpoint": "mlp_best.pth",
+        "architecture": "mlp",
+        "num_classes": 43,
+        "image_size": 48
+    },
 }
 
 
@@ -97,25 +109,54 @@ MODEL_CACHE = {}
 # =====================================
 # Architecture Builder
 # =====================================
+class MLP(nn.Module):
+    def __init__(self, hidden=(512, 256), dropout=0.3, image_size=48, num_classes=43):
+        super().__init__()
+        layers, in_features = [nn.Flatten()], 3 * image_size * image_size
+        for h in hidden:
+            layers += [
+                nn.Linear(in_features, h),
+                nn.BatchNorm1d(h),
+                nn.ReLU(),
+                nn.Dropout(dropout)
+            ]
+            in_features = h
+        layers.append(nn.Linear(in_features, num_classes))
+        self.net = nn.Sequential(*layers)
 
-def build_model(model_name, num_classes):
+    def forward(self, x):
+        return self.net(x)
+
+
+def build_model(model_name, num_classes, **kwargs):
 
     if model_name == "mobilenetv2":
-
         model = models.mobilenet_v2(weights=None)
-
         in_features = model.classifier[1].in_features
-
-        model.classifier[1] = nn.Linear(
-            in_features,
-            num_classes
-        )
-
+        model.classifier[1] = nn.Linear(in_features, num_classes)
         return model
 
-    raise ValueError(
-        f"Architecture not implemented: {model_name}"
-    )
+    if model_name == "densenet121":
+        model = models.densenet121(weights=None)
+        in_features = model.classifier.in_features
+        model.classifier = nn.Linear(in_features, num_classes)
+        return model
+
+    if model_name == "resnet50":
+        model = models.resnet50(weights=None)
+        in_features = model.fc.in_features
+        model.fc = nn.Linear(in_features, num_classes)
+        return model
+
+    if model_name == "mlp":
+        return MLP(
+            hidden=kwargs.get("hidden", (512, 256)),
+            dropout=kwargs.get("dropout", 0.3),
+            image_size=kwargs.get("image_size", 48),
+            num_classes=num_classes
+        )
+
+    raise ValueError(f"Architecture not implemented: {model_name}")
 
 
 # =====================================
@@ -158,6 +199,82 @@ def load_model(model_name):
         "r",
         encoding="utf-8"
     ) as file:
+        class_names = json.load(file)
+
+    if len(class_names) != config["num_classes"]:
+        raise ValueError(
+            f"Expected {config['num_classes']} classes."
+        )
+
+    # Load trained weights first
+    checkpoint = torch.load(
+        checkpoint_path,
+        map_location=DEVICE,
+        weights_only=False
+    )
+
+    model_kwargs = {}
+    if isinstance(checkpoint, dict):
+        if "config" in checkpoint and config["architecture"] == "mlp":
+            model_kwargs["hidden"] = tuple(checkpoint["config"].get("hidden", (512, 256)))
+            model_kwargs["dropout"] = checkpoint["config"].get("dropout", 0.3)
+            model_kwargs["image_size"] = config["image_size"]
+        if "model_state_dict" in checkpoint:
+            checkpoint = checkpoint["model_state_dict"]
+
+    # Build architecture
+    model = build_model(
+        config["architecture"],
+        config["num_classes"],
+        **model_kwargs
+    )
+
+    model.load_state_dict(checkpoint)
+
+    # Evaluation mode
+    model = model.to(DEVICE)
+    model.eval()
+
+    # Prepare preprocessing
+    inference_transform = get_transform(
+        config["image_size"]
+    )
+
+    # Store in cache
+    MODEL_CACHE[model_name] = (
+        model,
+        class_names,
+        inference_transform
+    )
+
+    print(
+        f"{config['name']} loaded successfully on {DEVICE}"
+    )
+
+    return MODEL_CACHE[model_name]
+
+# Return cached model if already loaded
+    if model_name in MODEL_CACHE:
+        return MODEL_CACHE[model_name]
+
+    checkpoint_path = MODELS_DIR / config["checkpoint"]
+
+    if not checkpoint_path.exists():
+        raise FileNotFoundError(
+            f"Model checkpoint not found: {checkpoint_path}"
+        )
+
+    if not CLASS_NAMES_PATH.exists():
+        raise FileNotFoundError(
+            f"Class names not found: {CLASS_NAMES_PATH}"
+        )
+
+    # Load class names
+    with open(
+        CLASS_NAMES_PATH,
+        "r",
+        encoding="utf-8"
+    ) as file:
 
         class_names = json.load(file)
 
@@ -176,8 +293,10 @@ def load_model(model_name):
     checkpoint = torch.load(
         checkpoint_path,
         map_location=DEVICE,
-        weights_only=True
+        weights_only=False
     )
+    if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
+        checkpoint = checkpoint["model_state_dict"]
 
     model.load_state_dict(checkpoint)
 
