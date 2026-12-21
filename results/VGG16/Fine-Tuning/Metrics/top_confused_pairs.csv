@@ -1,0 +1,16 @@
+True_ID,True_Sign,Predicted_ID,Predicted_Sign,Count
+5,Speed limit (80km/h),8,Speed limit (120km/h),30
+5,Speed limit (80km/h),2,Speed limit (50km/h),28
+1,Speed limit (30km/h),2,Speed limit (50km/h),25
+8,Speed limit (120km/h),5,Speed limit (80km/h),20
+7,Speed limit (100km/h),8,Speed limit (120km/h),17
+3,Speed limit (60km/h),1,Speed limit (30km/h),15
+2,Speed limit (50km/h),5,Speed limit (80km/h),15
+22,Bumpy road,23,Slippery road,13
+2,Speed limit (50km/h),1,Speed limit (30km/h),11
+30,Beware of ice/snow,29,Bicycles crossing,11
+30,Beware of ice/snow,11,Right-of-way at the next intersection,11
+22,Bumpy road,25,Road work,10
+2,Speed limit (50km/h),3,Speed limit (60km/h),10
+4,Speed limit (70km/h),9,No passing,10
+42,End of no passing by vehicles over 3.5 metric tons,35,Ahead only,10
