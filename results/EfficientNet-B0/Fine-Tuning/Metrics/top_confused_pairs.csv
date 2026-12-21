@@ -1,0 +1,16 @@
+True_ID,True_Sign,Predicted_ID,Predicted_Sign,Count
+5,Speed limit (80km/h),2,Speed limit (50km/h),41
+3,Speed limit (60km/h),2,Speed limit (50km/h),39
+39,Keep left,38,Keep right,31
+27,Pedestrians,25,Road work,29
+11,Right-of-way at the next intersection,25,Road work,25
+1,Speed limit (30km/h),2,Speed limit (50km/h),24
+20,Dangerous curve to the right,19,Dangerous curve to the left,23
+38,Keep right,34,Turn left ahead,21
+9,No passing,41,End of no passing,21
+8,Speed limit (120km/h),5,Speed limit (80km/h),20
+3,Speed limit (60km/h),5,Speed limit (80km/h),20
+19,Dangerous curve to the left,20,Dangerous curve to the right,17
+22,Bumpy road,25,Road work,16
+8,Speed limit (120km/h),7,Speed limit (100km/h),14
+6,End of speed limit (80km/h),4,Speed limit (70km/h),12
