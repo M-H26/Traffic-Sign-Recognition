@@ -41,7 +41,11 @@ MODEL_REGISTRY = {
 
     "efficientnet_b0": {
         "name": "EfficientNet-B0",
-        "available": False
+        "available": True,
+        "checkpoint": "efficientnet_b0_finetuning_best.pth",
+        "architecture": "efficientnet_b0",
+        "num_classes": 43,
+        "image_size": 224
     },
 
     "resnet50": {
@@ -64,13 +68,26 @@ MODEL_REGISTRY = {
 
     "vgg16": {
         "name": "VGG16",
-        "available": False
+        "available": True,
+        "checkpoint": "vgg16_finetuning_best.pth",
+        "architecture": "vgg16",
+        "num_classes": 43,
+        "image_size": 224
+    },
+    "vgg16_int8": {
+        "name": "VGG16 (INT8)",
+        "available": True,
+        "checkpoint": "vgg16_finetuned_int8.pth",
+        "architecture": "vgg16",
+        "num_classes": 43,
+        "image_size": 224,
+        "quantized": True
     },
 
     "custom_cnn": {
         "name": "Custom CNN",
         "available": True,
-        "checkpoint": "custom_cnn_best.pth",
+        "checkpoint": "custom_cnn_marwan_best.pth",
         "architecture": "custom_cnn",
         "num_classes": 43,
         "image_size": 224
@@ -192,6 +209,12 @@ def build_model(model_name, num_classes, **kwargs):
         model.classifier = nn.Linear(in_features, num_classes)
         return model
 
+    if model_name == "efficientnet_b0":
+        model = models.efficientnet_b0(weights=None)
+        in_features = model.classifier[1].in_features
+        model.classifier[1] = nn.Linear(in_features, num_classes)
+        return model
+    
     if model_name == "resnet50":
         model = models.resnet50(weights=None)
         in_features = model.fc.in_features
@@ -207,7 +230,12 @@ def build_model(model_name, num_classes, **kwargs):
         )
     if model_name == "custom_cnn":
         return CustomTrafficSignCNN(num_classes=num_classes, dropout_rate=0.4)
-
+    if model_name == "vgg16":
+        model = models.vgg16(weights=None)
+        in_features = model.classifier[6].in_features
+        model.classifier[6] = nn.Linear(in_features, num_classes)
+        return model
+    
     raise ValueError(f"Architecture not implemented: {model_name}")
 
 
@@ -273,18 +301,28 @@ def load_model(model_name):
             model_kwargs["image_size"] = config["image_size"]
         if "model_state_dict" in checkpoint:
             checkpoint = checkpoint["model_state_dict"]
-
-    # Build architecture
+# Build architecture
     model = build_model(
         config["architecture"],
         config["num_classes"],
         **model_kwargs
     )
 
+    is_quantized = config.get("quantized", False)
+
+    # If the checkpoint is saved as INT8, convert the architecture before load_state_dict
+    if is_quantized:
+        model = torch.ao.quantization.quantize_dynamic(
+            model,
+            {nn.Linear},
+            dtype=torch.qint8
+        )
+
     model.load_state_dict(checkpoint)
 
-    # Evaluation mode
-    model = model.to(DEVICE)
+    # Evaluation mode (INT8 model always stays on CPU)
+    if not is_quantized:
+        model = model.to(DEVICE)
     model.eval()
 
     # Prepare preprocessing
@@ -299,8 +337,9 @@ def load_model(model_name):
         inference_transform
     )
 
+    run_device = "cpu" if is_quantized else DEVICE
     print(
-        f"{config['name']} loaded successfully on {DEVICE}"
+        f"{config['name']} loaded successfully on {run_device}"
     )
 
     return MODEL_CACHE[model_name]

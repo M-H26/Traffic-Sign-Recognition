@@ -31,3 +31,5 @@ checkpoints/
 Thumbs.db
 
 .gradio
+models/
+*.pth

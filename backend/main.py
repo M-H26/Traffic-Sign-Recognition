@@ -107,7 +107,20 @@ async def predict(
 
     except HTTPException:
         raise
+    except HTTPException:
+        raise
 
+    except FileNotFoundError as error:
+        raise HTTPException(
+            status_code=500,
+            detail=str(error)
+        )
+
+    except (UnidentifiedImageError, OSError):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid image file."
+        )
     except (UnidentifiedImageError, OSError):
         raise HTTPException(
             status_code=400,
